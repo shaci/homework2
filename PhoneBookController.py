@@ -1,11 +1,16 @@
+import re
 from models.PhoneBookModel import PhoneBookModel
 from PhoneBookView import PhoneBookView
+from config import allowed_commands
+from models.Exceptions import UnknownCommandError, InvalidParamError
+from typing import TypedDict, Literal
 
 class PhoneBookController:
     """Класс для управления бизнес-логикой программы."""
     def __init__(self, model: PhoneBookModel, view: PhoneBookView):
         self.model = model
         self.view = view
+
     def run(self):
         command: str = ''
         i: int = 0
@@ -15,3 +20,46 @@ class PhoneBookController:
             else:
                 command = self.view.get_input()
             i += 1
+
+    def parse_command_and_params(self, command: str):
+        command_name: str | None = None
+        params: dict[str, str] | None = None
+
+        # Если в команде есть комментарий в кавычках, удалим кавычки
+        command = re.sub(r'(comment=)"([^"]*)"', r'\1\2', command)
+        parts: list[str] = command.split()
+        if (parts):
+            command_name = parts.pop(0)
+        if command_name not in allowed_commands:
+            raise UnknownCommandError("Неизвестная команда")
+        params = self.parse_params(parts)
+        self.validate_params(command_name, params)
+
+    def parse_params(self, parts: list[str]) -> dict[str, str]:
+        params: dict[str, str] = {}
+        for param in parts:
+            split_res: list[str] = param.split("=")
+            if (split_res):
+                params[split_res[0]] = split_res[1]
+        return params
+    
+    def validate_params(self, command_name: Literal['show', 'add', 'remove', 'update', 'find', 'exit'], params: dict[str, str]) -> None:
+        command = allowed_commands[command_name]
+        if "validate" in command:
+            command["validate"](params)
+        for key_field in params.keys():
+            if key_field in command["fields"] and "rules" in command["fields"][key_field]:
+                for rule in command["fields"][key_field]["rules"]:
+                    if "number" in rule:
+                        if not params[key_field].isdecimal():
+                            raise InvalidParamError(rule["message"])
+                    if "required" in rule:
+                        if not params[key_field]:
+                            raise InvalidParamError(rule["message"])
+                    if "pattern" in rule and rule["type"] == "pattern":
+                        if not re.match(rule["pattern"], params[key_field]):
+                            raise InvalidParamError(rule["message"])         
+        
+        
+    
+    
