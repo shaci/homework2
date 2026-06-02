@@ -10,7 +10,7 @@ class PhoneBookModel:
         # Ленивая или немедленная загрузка данных при старте
         contacts: Contacts = self.reader.load_contacts()
         self.contacts: list[Contact] = contacts["contacts"]
-        self.header: str = contacts["header"]
+        self.header: list[str] = contacts["header"]
 
     # получилось, что не используем этот метод
     def get_all(self) -> list[Contact]:

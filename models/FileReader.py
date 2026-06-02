@@ -6,7 +6,7 @@ from models.Exceptions import FileAccessError
 from typing import TypedDict
 
 class Contacts(TypedDict):
-    header: str
+    header: list[str]
     contacts: list[Contact]
 
 class FileReader:
@@ -30,7 +30,7 @@ class FileReader:
                 header = next(reader) # пропускаем первую строку
                 data: list[list[str]] = list(reader)
                 return {
-                    "header": ', '.join(header),
+                    "header": header,
                     "contacts": [Contact(int(item[0]), item[1], item[2], item[3]) for item in data]
                 }
         except IOError as e:
@@ -38,7 +38,7 @@ class FileReader:
         
     def get_max_id(self) -> int:
         """Читает CSV-файл и возвращает максимальный id среди всех записей."""
-        id: int = 1
+        id: int = 0
         try:
             with open(self.filename, 'r', encoding='utf-8') as file:
                 reader: Iterator[list[str]] = csv.reader(file)

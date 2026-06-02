@@ -37,9 +37,9 @@ class PhoneBookController:
         params: dict[str, str] = parsed_command["params"]
         match command_name:
             case "show":
-                header: str = self.model.get_header()
+                header: str = ",".join(self.model.get_header())
                 contacts: str = self.model.get_all_csv()
-                self.view.show_message(f"{header}{contacts}", True)
+                self.view.show_message(f"{header}\n{contacts}", True)
             case "add":
                 id: int = self.model.get_id()
                 contact = Contact(id, params["name"], params["phone"], params["comment"] if "comment" in params else "")

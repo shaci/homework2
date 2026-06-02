@@ -9,6 +9,7 @@ class Contact:
         self.phone = phone
         self.comment = comment
 
+    #  в итоге не использую, но оставил
     def to_csv_row(self) -> str:
         """Возвращает одну CSV строку с данными объекта."""
         row_data: list[int | str] = [self.id, self.name, self.phone, self.comment]
