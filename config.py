@@ -1,5 +1,5 @@
 from models.Exceptions import InvalidParamError
-from typing import Callable, TypedDict, Union, NotRequired, Literal
+from typing import Callable, TypedDict, Union, NotRequired, Literal, TypeAlias
 
 class BaseRule(TypedDict):
     message: str
@@ -21,13 +21,17 @@ Rule = Union[RuleRequired, RuleNumber, RulePattern]
 class Field(TypedDict):
     rules: NotRequired[tuple[Rule, ...]]
 
-Fields = dict[Literal['name', 'phone', 'id', 'comment', 'search'], Field]
+FieldName: TypeAlias = Literal['name', 'phone', 'id', 'comment', 'search']
+
+Fields = dict[FieldName, Field]
 
 class Command(TypedDict):
     validate: NotRequired[Callable[[dict[str, str]], None]]
     fields: NotRequired[Fields]
 
-Commands = dict[Literal['show', 'add', 'remove', 'update', 'find', 'exit'], Command]
+CommandName: TypeAlias = Literal['show', 'add', 'remove', 'update', 'find', 'exit']
+
+Commands = dict[CommandName, Command]
 
 def validate_add(params: dict[str, str]) -> None:
     """Проверяет наличие параметров.

@@ -8,6 +8,14 @@ class FileReader:
     """Класс, отвечающий за чтение данных из файла."""
     def __init__(self, filename: str) -> None:
         self.filename: str = filename
+        self.try_create_file()
+
+    def try_create_file(self) -> None:
+        try:
+            with open(self.filename, 'x') as f:
+                f.write('id,name,phone,comment\n')
+        except FileExistsError:
+            pass # Игнорируем ошибку, ничего не делаем          
 
     def load_contacts(self) -> list[Contact]:
         """Читает CSV-файл и возвращает список объектов Contact."""

@@ -1,9 +1,13 @@
 import re
 from models.PhoneBookModel import PhoneBookModel
 from PhoneBookView import PhoneBookView
-from config import allowed_commands
-from models.Exceptions import UnknownCommandError, InvalidParamError
+from config import allowed_commands, CommandName
+from models.Exceptions import UnknownCommandError, InvalidParamError, PhoneBookError
 from typing import TypedDict, Literal
+
+class ParsedCommand(TypedDict):
+    command_name: CommandName
+    params: dict[str, str]
 
 class PhoneBookController:
     """Класс для управления бизнес-логикой программы."""
@@ -20,8 +24,33 @@ class PhoneBookController:
             else:
                 command = self.view.get_input()
             i += 1
+            try:
+                parsed_command: ParsedCommand = self.parse_command_and_params(command)
+                print(parsed_command)
+                self.execute_command(parsed_command)
+            except PhoneBookError as e:
+                self.view.show_error(str(e))
 
-    def parse_command_and_params(self, command: str):
+    def execute_command(self, parsed_command: ParsedCommand):
+        command_name: str = parsed_command["command_name"]
+        params: dict[str, str] = parsed_command["params"]
+        match command_name:
+            case "show":
+                print("show")
+            case "add":
+                print("add")
+            case "remove":
+                print("remove")
+            case "update":
+                print("update")
+            case "find":
+                print("find")
+            case "exit":
+                pass
+            case _:
+                self.view.show_error("Неизвестная комманда")
+
+    def parse_command_and_params(self, command: str) -> ParsedCommand:
         command_name: str | None = None
         params: dict[str, str] | None = None
 
@@ -34,6 +63,7 @@ class PhoneBookController:
             raise UnknownCommandError("Неизвестная команда")
         params = self.parse_params(parts)
         self.validate_params(command_name, params)
+        return {"command_name": command_name, "params": params}
 
     def parse_params(self, parts: list[str]) -> dict[str, str]:
         params: dict[str, str] = {}
@@ -43,7 +73,7 @@ class PhoneBookController:
                 params[split_res[0]] = split_res[1]
         return params
     
-    def validate_params(self, command_name: Literal['show', 'add', 'remove', 'update', 'find', 'exit'], params: dict[str, str]) -> None:
+    def validate_params(self, command_name: CommandName, params: dict[str, str]) -> None:
         command = allowed_commands[command_name]
         if "validate" in command:
             command["validate"](params)

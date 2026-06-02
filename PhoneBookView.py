@@ -17,3 +17,9 @@ class PhoneBookView:
     
     def get_input(self):
         return input("Введите команду: ")
+    
+    def show_error(self, message: str):
+        print(f"[ОШИБКА] {message}")
+
+    def show_message(self, message: str):
+        print(message)    
