@@ -4,6 +4,7 @@ from PhoneBookView import PhoneBookView
 from config import allowed_commands, CommandName
 from models.Exceptions import UnknownCommandError, InvalidParamError, PhoneBookError
 from typing import TypedDict, Literal
+from models.Contact import Contact
 
 class ParsedCommand(TypedDict):
     command_name: CommandName
@@ -36,9 +37,14 @@ class PhoneBookController:
         params: dict[str, str] = parsed_command["params"]
         match command_name:
             case "show":
-                print("show")
+                header: str = self.model.get_header()
+                contacts: str = self.model.get_all_csv()
+                self.view.show_message(f"{header}{contacts}", True)
             case "add":
-                print("add")
+                id: int = self.model.get_id()
+                contact = Contact(id, params["name"], params["phone"], params["comment"] if "comment" in params else "")
+                self.model.add(contact)
+                self.view.show_message("запись добавлена, id записи: " + str(id))
             case "remove":
                 print("remove")
             case "update":

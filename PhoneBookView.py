@@ -21,5 +21,9 @@ class PhoneBookView:
     def show_error(self, message: str):
         print(f"[ОШИБКА] {message}")
 
-    def show_message(self, message: str):
-        print(message)    
+    def show_message(self, message: str, newline = False):
+        final_message: str = "[Результат] "
+        if newline:
+            final_message += "\n"
+        final_message += str(message)
+        print(final_message)

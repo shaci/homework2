@@ -9,13 +9,13 @@ class FileWriter:
     def __init__(self, filename: str) -> None:
         self.filename: str = filename
 
-    def save_contacts(self, contacts: list[Contact]) -> None:    
+    def save_contacts(self, contacts: list[Contact], header: str) -> None:    
         """Сериализует список объектов Contact и сохраняет в CSV-файл."""
         try:
             with open(self.filename, 'w', encoding='utf-8') as file:
                 writer = csv.writer(file)
-                writer.writerow('id,name,phone,comment')
+                writer.writerow([header])
                 for contact in contacts:
-                    writer.writerow(contact.to_csv_row())
+                    writer.writerow([contact.to_csv_row()])
         except IOError as e:
             raise FileAccessError(f"Ошибка при записи в файл: {e}")
