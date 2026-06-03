@@ -1,7 +1,7 @@
 from models.FileReader import FileReader, Contacts
 from models.FileWriter import FileWriter
 from models.Contact import Contact
-from models.Exceptions import InvalidParamError
+from models.Exceptions import UnknownIdError
 
 class PhoneBookModel:
     """Бизнес-логика справочника. Управляет моделью данных."""
@@ -49,7 +49,7 @@ class PhoneBookModel:
             else:
                 is_removed = True
         if not is_removed:
-            raise InvalidParamError("Не удалось удалить строку, неизвестный id")
+            raise UnknownIdError("Не удалось удалить строку, неизвестный id")
         self.contacts = new_contacts
         # если все ок, сихнронизируем файл с моделью
         self.writer.save_contacts(self.contacts, self.header)
@@ -72,7 +72,7 @@ class PhoneBookModel:
                     contact.comment = params["comment"]
                 new_contacts.append(contact)
         if not is_updated:
-            raise InvalidParamError("Не удалось обновить строку, неизвестный id")
+            raise UnknownIdError("Не удалось обновить строку, неизвестный id")
         self.contacts = new_contacts
         # если все ок, сихнронизируем файл с моделью
         self.writer.save_contacts(self.contacts, self.header)        
