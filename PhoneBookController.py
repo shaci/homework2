@@ -27,7 +27,7 @@ class PhoneBookController:
             i += 1
             try:
                 parsed_command: ParsedCommand = self.parse_command_and_params(command)
-                print(parsed_command)
+                # print(parsed_command)
                 self.execute_command(parsed_command)
             except PhoneBookError as e:
                 self.view.show_error(str(e))
