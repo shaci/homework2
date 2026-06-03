@@ -53,6 +53,28 @@ class PhoneBookModel:
         self.contacts = new_contacts
         # если все ок, сихнронизируем файл с моделью
         self.writer.save_contacts(self.contacts, self.header)
-        
 
+    def update(self, params: dict[str, str]) -> None:
+        """Обновить контакт из списка и сразу синхронизировать с файлом."""
+        id: int = int(params["id"])
+        new_contacts: list[Contact] = []
+        is_updated: bool = False
+        for contact in self.contacts:
+            if id != contact.id:
+                new_contacts.append(contact)
+            else:
+                is_updated = True
+                if "name" in params:
+                    contact.name = params["name"]
+                if "phone" in params:
+                    contact.phone = params["phone"]
+                if "comment" in params:
+                    contact.comment = params["comment"]
+                new_contacts.append(contact)
+        if not is_updated:
+            raise InvalidParamError("Не удалось обновить строку, неизвестный id")
+        self.contacts = new_contacts
+        # если все ок, сихнронизируем файл с моделью
+        self.writer.save_contacts(self.contacts, self.header)        
+        
 

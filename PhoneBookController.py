@@ -50,7 +50,9 @@ class PhoneBookController:
                 # сюда пройдем, если не будет выброшено исключение в вызове
                 self.view.show_message("запись удалена, id записи: " + str(params["id"]))
             case "update":
-                print("update")
+                self.model.update(params)
+                # сюда пройдем, если не будет выброшено исключение в вызове
+                self.view.show_message("запись обновлена, id записи: " + str(params["id"]))
             case "find":
                 print("find")
             case "exit":
