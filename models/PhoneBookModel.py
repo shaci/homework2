@@ -75,6 +75,40 @@ class PhoneBookModel:
             raise UnknownIdError("Не удалось обновить строку, неизвестный id")
         self.contacts = new_contacts
         # если все ок, сихнронизируем файл с моделью
-        self.writer.save_contacts(self.contacts, self.header)        
+        self.writer.save_contacts(self.contacts, self.header)     
+
+    def find(self, params: dict[str, str]) -> list[Contact]:
+        search_result: list[Contact] = []
+        for contact in self.contacts:
+            should_append = False
+            if "search" in params:
+                # наверное можно сделать элегантнее, но пусть так будет
+                if (params["search"] in contact.name
+                    or params["search"] in contact.comment
+                    or params["search"] in contact.phone
+                ):
+                    should_append = True
+            if "name" in params:
+                if params["name"] in contact.name:
+                    should_append = True
+                else:
+                    should_append = False
+            if "phone" in params:
+                if params["phone"] in contact.phone:
+                    should_append = True
+                else:
+                    should_append = False
+            if "comment" in params:
+                if params["comment"] in contact.comment:
+                    should_append = True
+                else:
+                    should_append = False
+            if should_append:
+                search_result.append(contact)
+        return search_result
+            
+            
+
+
         
 

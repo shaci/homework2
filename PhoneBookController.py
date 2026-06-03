@@ -54,11 +54,19 @@ class PhoneBookController:
                 # сюда пройдем, если не будет выброшено исключение в вызове
                 self.view.show_message("запись обновлена, id записи: " + str(params["id"]))
             case "find":
-                print("find")
+                search_result: list[Contact] = self.model.find(params)
+                result: str = ""
+                if search_result:
+                    result += ",".join(self.model.get_header()) + "\n"
+                    for contact in search_result:
+                        result += contact.to_csv_row() + "\n"
+                else:
+                    result = "Совпадения не найдены" 
+                self.view.show_message(result, True)
             case "exit":
                 pass
             case _:
-                self.view.show_error("Неизвестная комманда")
+                self.view.show_error("Неизвестная команда")
 
     def parse_command_and_params(self, command: str) -> ParsedCommand:
         command_name: str | None = None
