@@ -1,6 +1,7 @@
 from models.FileReader import FileReader, Contacts
 from models.FileWriter import FileWriter
 from models.Contact import Contact
+from models.Exceptions import InvalidParamError
 
 class PhoneBookModel:
     """Бизнес-логика справочника. Управляет моделью данных."""
@@ -17,7 +18,7 @@ class PhoneBookModel:
         """Вернуть список всех контактов"""
         return self.contacts
     
-    def get_header(self) -> str:
+    def get_header(self) -> list[str]:
         """Вернуть заголовок"""
         return self.header
     
@@ -37,4 +38,21 @@ class PhoneBookModel:
         max_id = self.reader.get_max_id()
         new_id: int = max_id + 1
         return new_id
+    
+    def remove(self, id: int) -> None:
+        """Удалить контакт из списка и сразу синхронизировать с файлом."""
+        new_contacts: list[Contact] = []
+        is_removed: bool = False
+        for contact in self.contacts:
+            if id != contact.id:
+                new_contacts.append(contact)
+            else:
+                is_removed = True
+        if not is_removed:
+            raise InvalidParamError("Не удалось удалить строку, неизвестный id")
+        self.contacts = new_contacts
+        # если все ок, сихнронизируем файл с моделью
+        self.writer.save_contacts(self.contacts, self.header)
+        
+
 

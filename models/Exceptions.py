@@ -13,3 +13,7 @@ class InvalidParamError(PhoneBookError):
 class FileAccessError(PhoneBookError):
     """Исключение при ошибках работы с файлом."""
     pass
+
+class UnknownIdError(PhoneBookError):
+    """Исключение при не найденном id"""
+    pass

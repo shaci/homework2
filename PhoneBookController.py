@@ -46,7 +46,9 @@ class PhoneBookController:
                 self.model.add(contact)
                 self.view.show_message("запись добавлена, id записи: " + str(id))
             case "remove":
-                print("remove")
+                self.model.remove(params["id"])
+                # сюда пройдем, если не будет выброшено исключение в вызове выше
+                self.view.show_message("запись удалена, id записи: " + str(params["id"]))
             case "update":
                 print("update")
             case "find":
